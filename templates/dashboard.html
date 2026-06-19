@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Operacional | Sistema de OS{% endblock %}
+{% block page_title %}Dashboard operacional{% endblock %}
+{% block page_subtitle %}Acompanhe fila de OS, prazos, prioridades e carga da equipe sem misturar informações financeiras.{% endblock %}
+{% block content %}
+<section class="cards-grid metrics">
+  <article class="card metric blue"><span>OS em aberto</span><strong>{{ stats.open }}</strong><small>Atendimentos ativos</small></article>
+  <article class="card metric warning"><span>Vencem hoje</span><strong>{{ stats.due_today }}</strong><small>Prazo/SLA no dia</small></article>
+  <article class="card metric danger"><span>Urgentes</span><strong>{{ stats.urgent }}</strong><small>Prioridade máxima</small></article>
+  <article class="card metric silver"><span>Técnicos ativos</span><strong>{{ stats.technicians }}</strong><small>Equipe de campo disponível</small></article>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Status das OS</h2><a href="{{ url_for('orders') }}">Ver OS</a></div>
+    <div class="bars">
+      {% set total = status_counts|sum(attribute='total') %}
+      {% for row in status_counts %}
+      <div class="bar-row">
+        <span>{{ row.status }}</span>
+        <div class="bar"><i style="width: {{ (row.total / (total or 1) * 100)|round(0) }}%"></i></div>
+        <strong>{{ row.total }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Carga por técnico</h2><a href="{{ url_for('agenda', view='lista') }}">Lista operacional</a></div>
+    <div class="team-load">
+      {% for tech in technician_load %}
+      <div class="team-row">
+        <span class="dot" style="background: {{ tech.color }}"></span>
+        <div><strong>{{ tech.name }}</strong><small>{{ tech.total }} OS ativa(s)</small></div>
+        <span class="pill neutral">{{ tech.total }}</span>
+      </div>
+      {% else %}
+      <p class="empty">Nenhum técnico ativo cadastrado.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Próximos atendimentos</h2><a href="{{ url_for('agenda', view='calendario') }}">Abrir agenda</a></div>
+    <div class="timeline-list">
+      {% for order in upcoming %}
+      <a class="timeline-item" href="{{ url_for('order_detail', order_id=order.id) }}">
+        <span class="date-badge">{{ order.scheduled_at|dt }}</span>
+        <div>
+          <strong>{{ order.order_number }} · {{ order.title }}</strong>
+          <small>{{ order.client_name }} · {{ order.technician_name or 'Sem técnico' }}</small>
+        </div>
+        <em class="pill {{ priority_class(order.priority) }}">{{ order.priority }}</em>
+      </a>
+      {% else %}
+      <p class="empty">Nenhum atendimento agendado.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Últimas OS criadas</h2><a href="{{ url_for('order_new') }}">Nova OS</a></div>
+    <div class="table-wrap compact-table">
+      <table>
+        <thead><tr><th>OS</th><th>Cliente</th><th>Status</th><th>Prioridade</th></tr></thead>
+        <tbody>
+        {% for order in recent %}
+          <tr>
+            <td><a href="{{ url_for('order_detail', order_id=order.id) }}"><strong>{{ order.order_number }}</strong></a><small>{{ order.title }}</small></td>
+            <td>{{ order.client_name }}</td>
+            <td><span class="pill {{ status_class(order.status) }}">{{ order.status }}</span></td>
+            <td><span class="pill {{ priority_class(order.priority) }}">{{ order.priority }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">Nenhuma OS criada.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

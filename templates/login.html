@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | Sistema de OS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+  <section class="login-card">
+    <div class="brand login-brand">
+      <span class="brand-mark">VS</span>
+      <span>
+        <strong>Virtual Service</strong>
+        <small>Sistema de Ordem de Serviço</small>
+      </span>
+    </div>
+    <h1>Entrar no painel</h1>
+    <p>Use o acesso inicial para testar localmente.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" class="form-grid one">
+      <label>Usuário
+        <input name="username" value="admin" required>
+      </label>
+      <label>Senha
+        <input type="password" name="password" value="admin123" required>
+      </label>
+      <button class="btn btn-primary full">Entrar</button>
+    </form>
+    <div class="hint">Usuário: <strong>admin</strong> · Senha: <strong>admin123</strong></div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Financeiro | Sistema de OS{% endblock %}
+{% block page_title %}Painel financeiro{% endblock %}
+{% block page_subtitle %}Área separada para valores, previsões, ticket médio e receita por cliente. O operacional fica focado em execução de OS.{% endblock %}
+{% block top_actions %}
+  <a class="btn btn-light" href="{{ url_for('export_orders_csv') }}">Exportar OS</a>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Voltar ao operacional</a>
+{% endblock %}
+{% block content %}
+<section class="cards-grid metrics">
+  <article class="card metric blue"><span>Previsto no mês</span><strong>{{ cards.month_total|money }}</strong><small>OS criadas no mês</small></article>
+  <article class="card metric success"><span>Finalizado no mês</span><strong>{{ cards.finalized_month|money }}</strong><small>OS concluídas</small></article>
+  <article class="card metric warning"><span>Valor em aberto</span><strong>{{ cards.pending_value|money }}</strong><small>OS ativas ainda não finalizadas</small></article>
+  <article class="card metric silver"><span>Ticket médio</span><strong>{{ cards.average_ticket|money }}</strong><small>Média por OS não cancelada</small></article>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Resumo mensal</h2></div>
+    <div class="table-wrap compact-table"><table><thead><tr><th>Mês</th><th>OS</th><th>Valor</th></tr></thead><tbody>
+      {% for row in monthly %}<tr><td>{{ row.month }}</td><td>{{ row.total_os }}</td><td>{{ row.revenue|money }}</td></tr>{% else %}<tr><td colspan="3" class="empty">Sem dados financeiros.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Top clientes por valor</h2></div>
+    <div class="table-wrap compact-table"><table><thead><tr><th>Cliente</th><th>OS</th><th>Valor</th></tr></thead><tbody>
+      {% for row in by_client %}<tr><td>{{ row.client }}</td><td>{{ row.total_os }}</td><td>{{ row.revenue|money }}</td></tr>{% else %}<tr><td colspan="3" class="empty">Sem clientes com valores.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Valores previstos em OS abertas</h2><span class="pill neutral">Separado do operacional</span></div>
+  <div class="table-wrap"><table><thead><tr><th>OS</th><th>Cliente</th><th>Técnico</th><th>Prazo</th><th>Status</th><th>Valor previsto</th></tr></thead><tbody>
+    {% for order in receivables %}
+    <tr><td><a href="{{ url_for('order_detail', order_id=order.id) }}"><strong>{{ order.order_number }}</strong></a><small>{{ order.title }}</small></td><td>{{ order.client_name }}</td><td>{{ order.technician_name or '—' }}</td><td>{{ order.due_at|dt }}</td><td><span class="pill {{ status_class(order.status) }}">{{ order.status }}</span></td><td>{{ (order.final_price or order.estimated_price)|money }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">Nenhum valor em aberto.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sistema de OS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">VS</span>
+      <span>
+        <strong>{{ company.name if company else 'Virtual Service' }}</strong>
+        <small>Sistema de Gestão Técnica</small>
+      </span>
+    </a>
+
+    <div class="panel-switch">
+      <a class="panel-chip {% if active_panel == 'operational' %}active{% endif %}" href="{{ url_for('dashboard') }}">Operacional</a>
+      <a class="panel-chip {% if active_panel == 'admin' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin</a>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-group">Painel operacional</p>
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><span class="nav-icon">OV</span>Visão geral</a>
+      <a href="{{ url_for('agenda', view='calendario') }}" class="{% if request.endpoint == 'agenda' %}active{% endif %}"><span class="nav-icon">AG</span>Agenda</a>
+      <a href="{{ url_for('orders') }}" class="{% if request.endpoint in ['orders','order_detail','order_new','order_edit'] %}active{% endif %}"><span class="nav-icon">OS</span>Ordens de Serviço</a>
+      <a href="{{ url_for('reports') }}" class="{% if request.endpoint == 'reports' %}active{% endif %}"><span class="nav-icon">RP</span>Relatórios operacionais</a>
+
+      <p class="nav-group">Painel administrativo</p>
+      <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}"><span class="nav-icon">AD</span>Resumo admin</a>
+      <a href="{{ url_for('clients') }}" class="{% if request.endpoint in ['clients','client_detail'] %}active{% endif %}"><span class="nav-icon">CL</span>Clientes</a>
+      <a href="{{ url_for('technicians') }}" class="{% if request.endpoint == 'technicians' %}active{% endif %}"><span class="nav-icon">EQ</span>Equipe técnica</a>
+      <a href="{{ url_for('services') }}" class="{% if request.endpoint == 'services' %}active{% endif %}"><span class="nav-icon">TT</span>Tipos de tarefas</a>
+      <a href="{{ url_for('settings') }}" class="{% if request.endpoint == 'settings' %}active{% endif %}"><span class="nav-icon">CF</span>Configurações</a>
+
+      <p class="nav-group">Painel separado</p>
+      <a href="{{ url_for('finance') }}" class="{% if request.endpoint == 'finance' %}active{% endif %}"><span class="nav-icon">FN</span>Financeiro</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <small>Usuário conectado</small>
+      <strong>{{ session.get('user_name', 'Admin') }}</strong>
+      <a href="{{ url_for('logout') }}">Sair do sistema</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">{% block page_eyebrow %}{{ 'Painel Administrativo' if active_panel == 'admin' else ('Painel Financeiro' if active_panel == 'finance' else 'Painel Operacional') }}{% endblock %}</div>
+        <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        <p>{% block page_subtitle %}Controle profissional da sua operação técnica.{% endblock %}</p>
+      </div>
+      <div class="top-actions">
+        {% block top_actions %}
+          {% if active_panel == 'operational' %}
+            <a class="btn btn-light" href="{{ url_for('agenda', view='calendario') }}">Agenda</a>
+            <a class="btn btn-primary" href="{{ url_for('order_new') }}">Nova OS</a>
+          {% elif active_panel == 'admin' %}
+            <a class="btn btn-light" href="{{ url_for('clients') }}">Clientes</a>
+            <a class="btn btn-primary" href="{{ url_for('services') }}">Tipos de tarefas</a>
+          {% else %}
+            <a class="btn btn-light" href="{{ url_for('reports') }}">Relatórios</a>
+            <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Operacional</a>
+          {% endif %}
+        {% endblock %}
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

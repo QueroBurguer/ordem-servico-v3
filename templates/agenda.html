@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Agenda | Sistema de OS{% endblock %}
+{% block page_title %}Agenda operacional{% endblock %}
+{% block page_subtitle %}Visualize os atendimentos em Calendário, Diário ou Lista, no mesmo padrão de operação de campo.{% endblock %}
+{% block top_actions %}
+  <a class="btn btn-light" href="{{ url_for('orders') }}">Ver OS</a>
+  <a class="btn btn-primary" href="{{ url_for('order_new') }}">Nova OS</a>
+{% endblock %}
+{% block content %}
+<div class="view-tabs">
+  <a href="{{ url_for('agenda', view='calendario', month=month_start.strftime('%Y-%m')) }}" class="{% if view == 'calendario' %}active{% endif %}">Calendário</a>
+  <a href="{{ url_for('agenda', view='diario', date=selected_date.isoformat()) }}" class="{% if view == 'diario' %}active{% endif %}">Diário</a>
+  <a href="{{ url_for('agenda', view='lista') }}" class="{% if view == 'lista' %}active{% endif %}">Lista</a>
+</div>
+
+{% if view == 'calendario' %}
+<section class="card">
+  <div class="calendar-toolbar">
+    <div>
+      <h2>{{ month_start.strftime('%m/%Y') }}</h2>
+      <p class="muted">Clique em uma OS para abrir a ficha completa.</p>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-light" href="{{ url_for('agenda', view='calendario', month=prev_month) }}">Mês anterior</a>
+      <a class="btn btn-light" href="{{ url_for('agenda', view='calendario') }}">Mês atual</a>
+      <a class="btn btn-primary" href="{{ url_for('agenda', view='calendario', month=next_month) }}">Próximo mês</a>
+    </div>
+  </div>
+  <div class="calendar-grid">
+    <div class="weekday">Seg</div><div class="weekday">Ter</div><div class="weekday">Qua</div><div class="weekday">Qui</div><div class="weekday">Sex</div><div class="weekday">Sáb</div><div class="weekday">Dom</div>
+    {% for item in days %}
+      {% if item %}
+        <div class="day-cell">
+          <div class="day-number {% if item.date == selected_date %}today{% endif %}">
+            <span>{{ item.date.day }}</span>
+            <a href="{{ url_for('agenda', view='diario', date=item.date.isoformat()) }}">Diário</a>
+          </div>
+          {% for order in item.orders[:4] %}
+            <a class="mini-order" href="{{ url_for('order_detail', order_id=order.id) }}" style="border-left-color: {{ order.technician_color or '#155dfc' }}">
+              <strong>{{ order.scheduled_at|dt }}</strong>
+              <span>{{ order.title }}</span>
+            </a>
+          {% endfor %}
+          {% if item.orders|length > 4 %}<span class="pill neutral">+{{ item.orders|length - 4 }} OS</span>{% endif %}
+        </div>
+      {% else %}
+        <div class="day-cell blank"></div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% elif view == 'diario' %}
+<section class="diary-layout">
+  <div class="card">
+    <div class="calendar-toolbar">
+      <div>
+        <h2>Diário · {{ selected_date.strftime('%d/%m/%Y') }}</h2>
+        <p class="muted">Atendimentos programados, prazos e tarefas registradas para o dia.</p>
+      </div>
+      <form method="get" class="inline-form">
+        <input type="hidden" name="view" value="diario">
+        <input type="date" name="date" value="{{ selected_date.isoformat() }}">
+        <button class="btn btn-primary">Abrir data</button>
+      </form>
+    </div>
+    <div class="order-card-list">
+      {% for order in day_orders %}
+      <a class="order-card" href="{{ url_for('order_detail', order_id=order.id) }}">
+        <div>
+          <span class="order-time">{{ (order.scheduled_at or order.due_at or order.created_at)|dt }}</span>
+          <h3>{{ order.order_number }} · {{ order.title }}</h3>
+          <p>{{ order.client_name }} · {{ order.service_name or 'Sem tipo de tarefa' }} · {{ order.technician_name or 'Sem técnico' }}</p>
+          <div class="order-meta">
+            <span class="pill {{ status_class(order.status) }}">{{ order.status }}</span>
+            <span class="pill {{ priority_class(order.priority) }}">{{ order.priority }}</span>
+          </div>
+        </div>
+        <span class="btn btn-light small">Abrir</span>
+      </a>
+      {% else %}
+      <p class="empty">Nenhum atendimento neste dia.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="card">
+    <div class="card-head"><h2>Equipe ativa</h2></div>
+    <div class="team-load">
+      {% for tech in technicians %}
+      <div class="team-row"><span class="dot" style="background: {{ tech.color }}"></span><div><strong>{{ tech.name }}</strong><small>{{ tech.specialty or 'Sem especialidade' }}</small></div></div>
+      {% else %}<p class="empty">Nenhum técnico ativo.</p>{% endfor %}
+    </div>
+  </aside>
+</section>
+{% else %}
+<section class="card">
+  <div class="card-head"><h2>Lista operacional</h2><a class="btn btn-light" href="{{ url_for('orders') }}">Filtros avançados</a></div>
+  <div class="order-card-list">
+    {% for order in list_orders %}
+    <a class="order-card" href="{{ url_for('order_detail', order_id=order.id) }}">
+      <div>
+        <span class="order-time">{{ (order.scheduled_at or order.due_at or order.created_at)|dt }}</span>
+        <h3>{{ order.order_number }} · {{ order.title }}</h3>
+        <p>{{ order.client_name }} · {{ order.service_name or 'Sem tipo de tarefa' }} · {{ order.technician_name or 'Sem técnico' }}</p>
+        <div class="order-meta"><span class="pill {{ status_class(order.status) }}">{{ order.status }}</span><span class="pill {{ priority_class(order.priority) }}">{{ order.priority }}</span></div>
+      </div>
+      <span class="btn btn-light small">Abrir OS</span>
+    </a>
+    {% else %}<p class="empty">Nenhuma OS ativa na lista.</p>{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

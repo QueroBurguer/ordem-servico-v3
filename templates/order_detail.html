@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}{{ order.order_number }} | Sistema de OS{% endblock %}
+{% block page_title %}{{ order.order_number }}{% endblock %}
+{% block page_subtitle %}{{ order.title }}{% endblock %}
+{% block content %}
+<section class="os-hero card">
+  <div>
+    <div class="hero-tags">
+      <span class="pill {{ status_class(order.status) }}">{{ order.status }}</span>
+      <span class="pill {{ priority_class(order.priority) }}">{{ order.priority }}</span>
+      <span class="pill neutral">{{ order.source or 'Interno' }}</span>
+    </div>
+    <h2>{{ order.title }}</h2>
+    <p>{{ order.description or 'Sem descrição registrada.' }}</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn btn-light" href="{{ url_for('agenda', view='diario', date=(order.scheduled_at or order.created_at)[:10]) }}">Ver no diário</a>
+    <a class="btn btn-light" href="{{ url_for('order_print', order_id=order.id) }}" target="_blank">Imprimir</a>
+    <a class="btn btn-primary" href="{{ url_for('order_edit', order_id=order.id) }}">Editar OS</a>
+  </div>
+</section>
+
+<section class="grid three">
+  <article class="card info-card"><span>Cliente</span><strong>{{ order.client_name }}</strong><small>{{ order.client_document or 'Sem documento' }} · {{ order.client_phone or 'Sem telefone' }}</small></article>
+  <article class="card info-card"><span>Técnico</span><strong>{{ order.technician_name or 'Sem técnico' }}</strong><small>{{ order.technician_phone or '—' }}</small></article>
+  <article class="card info-card"><span>Prazo/SLA</span><strong>{{ order.due_at|dt }}</strong><small>Agendamento: {{ order.scheduled_at|dt }}</small></article>
+</section>
+
+<section class="grid two detail-grid">
+  <div class="card">
+    <div class="card-head"><h2>Dados do atendimento</h2></div>
+    <dl class="details">
+      <dt>Agendamento</dt><dd>{{ order.scheduled_at|dt }}</dd>
+      <dt>Prazo/SLA</dt><dd>{{ order.due_at|dt }}</dd>
+      <dt>Finalização</dt><dd>{{ order.completed_at|dt }}</dd>
+      <dt>Endereço</dt><dd>{{ order.address or '—' }} · {{ order.city or '' }} {{ order.state or '' }}</dd>
+      <dt>Contato no local</dt><dd>{{ order.contact_name or '—' }} · {{ order.contact_phone or '—' }}</dd>
+      <dt>Tipo de tarefa</dt><dd>{{ order.service_name or '—' }}</dd>
+      <dt>Equipamento</dt><dd>{{ order.equipment_tag or '—' }} · {{ order.equipment_name or '' }} {{ order.equipment_model or '' }}</dd>
+      <dt>Observações internas</dt><dd>{{ order.internal_notes or '—' }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Fluxo da OS</h2></div>
+    <form method="post" class="inline-form status-form">
+      <input type="hidden" name="action" value="status">
+      <select name="status">
+        {% for st in STATUSES %}<option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary">Salvar status</button>
+    </form>
+    <div class="workflow">
+      {% for st in STATUSES %}
+      <span class="workflow-step {% if order.status == st %}current{% endif %}">{{ st }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="grid two detail-grid">
+  <div class="card">
+    <div class="card-head"><h2>Checklist de execução</h2><span>{{ checklist|selectattr('done')|list|length }}/{{ checklist|length }} concluído(s)</span></div>
+    <form method="post" class="checklist">
+      <input type="hidden" name="action" value="checklist">
+      {% for item in checklist %}
+      <label class="check-item">
+        <input type="checkbox" name="done" value="{{ item.id }}" {% if item.done %}checked{% endif %}>
+        <span>{{ item.label }}</span>
+      </label>
+      {% else %}<p class="empty">Nenhum item de checklist.</p>{% endfor %}
+      <button class="btn btn-primary">Salvar checklist</button>
+    </form>
+    <form method="post" class="inline-form add-line">
+      <input type="hidden" name="action" value="add_checklist_item">
+      <input name="label" placeholder="Adicionar novo item ao checklist">
+      <button class="btn btn-light">Adicionar</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Comentários e evidências</h2></div>
+    <form method="post" class="comment-form">
+      <input type="hidden" name="action" value="comment">
+      <textarea name="body" rows="3" placeholder="Registre evolução do atendimento, peças usadas, retorno do cliente..."></textarea>
+      <button class="btn btn-primary">Adicionar comentário</button>
+    </form>
+    <div class="comments">
+      {% for comment in comments %}
+      <article class="comment"><strong>{{ comment.author }}</strong><small>{{ comment.created_at|dt }}</small><p>{{ comment.body }}</p></article>
+      {% else %}<p class="empty">Sem comentários ainda.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Histórico da OS</h2></div>
+  <div class="history-list">
+    {% for h in history %}
+    <div><span>{{ h.created_at|dt }}</span><strong>{{ h.field }}</strong><small>{{ h.old_value or '—' }} → {{ h.new_value or '—' }}</small></div>
+    {% else %}<p class="empty">Sem histórico registrado.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

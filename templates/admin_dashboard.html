@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Admin | Sistema de OS{% endblock %}
+{% block page_title %}Painel administrativo{% endblock %}
+{% block page_subtitle %}Ambiente exclusivo para cadastros, configurações e padronização da operação. Este painel não exibe ordens de serviço.{% endblock %}
+{% block top_actions %}
+  <a class="btn btn-light" href="{{ url_for('clients') }}">Cadastrar cliente</a>
+  <a class="btn btn-primary" href="{{ url_for('services') }}">Criar tipo de tarefa</a>
+{% endblock %}
+{% block content %}
+<section class="cards-grid metrics">
+  <article class="card metric blue"><span>Clientes</span><strong>{{ summary.clients }}</strong><small>Cadastros na base</small></article>
+  <article class="card metric silver"><span>Técnicos</span><strong>{{ summary.technicians }}</strong><small>Equipe cadastrada</small></article>
+  <article class="card metric silver"><span>Tipos de tarefa</span><strong>{{ summary.services }}</strong><small>Serviços e checklists</small></article>
+  <article class="card metric blue"><span>Equipamentos</span><strong>{{ summary.equipment }}</strong><small>Ativos vinculados</small></article>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Cadastros principais</h2></div>
+    <div class="client-list">
+      <a class="client-card" href="{{ url_for('clients') }}"><strong>Clientes</strong><small>Empresas, contatos, documentos, endereços e equipamentos.</small></a>
+      <a class="client-card" href="{{ url_for('technicians') }}"><strong>Equipe técnica</strong><small>Técnicos, especialidades, disponibilidade e cores da agenda.</small></a>
+      <a class="client-card" href="{{ url_for('services') }}"><strong>Tipos de tarefas</strong><small>Serviços, preços-base e checklists padrão.</small></a>
+      <a class="client-card" href="{{ url_for('settings') }}"><strong>Configurações da empresa</strong><small>Dados da empresa usados no painel e impressão.</small></a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Clientes recentes</h2><a href="{{ url_for('clients') }}">Ver clientes</a></div>
+    <div class="client-list">
+      {% for client in latest_clients %}
+      <a class="client-card" href="{{ url_for('client_detail', client_id=client.id) }}"><strong>{{ client.name }}</strong><small>{{ client.contact_name or 'Sem contato' }} · {{ client.phone or 'Sem telefone' }}</small><span>{{ client.city or '' }} {{ client.state or '' }}</span></a>
+      {% else %}<p class="empty">Nenhum cliente cadastrado.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Tipos de tarefas recentes</h2><a href="{{ url_for('services') }}">Gerenciar tipos</a></div>
+  <div class="service-list">
+    {% for service in latest_services %}
+    <article class="service-card"><div><strong>{{ service.name }}</strong><p>{{ service.description or 'Sem descrição.' }}</p></div><span class="pill neutral">Checklist padrão</span></article>
+    {% else %}<p class="empty">Nenhum tipo de tarefa cadastrado.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

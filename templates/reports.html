@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Relatórios | Sistema de OS{% endblock %}
+{% block page_title %}Relatórios operacionais{% endblock %}
+{% block page_subtitle %}Indicadores de volume, status, produtividade e clientes atendidos. Dados financeiros ficam no painel financeiro separado.{% endblock %}
+{% block content %}
+<section class="cards-grid metrics">
+  <article class="card metric blue"><span>Clientes</span><strong>{{ stats.clients }}</strong><small>Base cadastrada</small></article>
+  <article class="card metric silver"><span>Técnicos ativos</span><strong>{{ stats.technicians }}</strong><small>Equipe operacional</small></article>
+  <article class="card metric warning"><span>OS abertas</span><strong>{{ stats.open }}</strong><small>Fila de execução</small></article>
+  <article class="card metric danger"><span>Urgentes</span><strong>{{ stats.urgent }}</strong><small>Prioridade máxima</small></article>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Volume mensal de OS</h2><a class="btn btn-light" href="{{ url_for('export_orders_csv') }}">Baixar CSV</a></div>
+    <div class="table-wrap compact-table"><table><thead><tr><th>Mês</th><th>OS criadas</th></tr></thead><tbody>
+      {% for row in monthly %}<tr><td>{{ row.month }}</td><td>{{ row.total }}</td></tr>{% else %}<tr><td colspan="2" class="empty">Sem dados de OS.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Status</h2></div>
+    <div class="bars">
+      {% set total_status = by_status|sum(attribute='total') %}
+      {% for row in by_status %}<div class="bar-row"><span>{{ row.status }}</span><div class="bar"><i style="width: {{ (row.total / (total_status or 1) * 100)|round(0) }}%"></i></div><strong>{{ row.total }}</strong></div>{% else %}<p class="empty">Sem OS cadastradas.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Produtividade por técnico</h2></div>
+    <div class="table-wrap compact-table"><table><thead><tr><th>Técnico</th><th>Total</th><th>Finalizadas</th><th>Conclusão</th></tr></thead><tbody>
+      {% for row in by_technician %}<tr><td>{{ row.technician }}</td><td>{{ row.total }}</td><td>{{ row.done }}</td><td>{{ ((row.done / (row.total or 1)) * 100)|round(0) }}%</td></tr>{% else %}<tr><td colspan="4" class="empty">Sem dados de técnicos.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Top clientes por volume</h2></div>
+    <div class="table-wrap compact-table"><table><thead><tr><th>Cliente</th><th>OS</th></tr></thead><tbody>
+      {% for row in by_client %}<tr><td>{{ row.client }}</td><td>{{ row.total }}</td></tr>{% else %}<tr><td colspan="2" class="empty">Sem dados de clientes.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</section>
+{% endblock %}

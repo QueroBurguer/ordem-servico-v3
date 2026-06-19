@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Técnicos | Sistema de OS{% endblock %}
+{% block page_title %}Técnicos{% endblock %}
+{% block page_subtitle %}Cadastro da equipe de campo, especialidades e carga operacional.{% endblock %}
+{% block content %}
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Novo técnico</h2></div>
+    <form method="post" class="form-grid two">
+      <label class="span-2">Nome *<input name="name" required></label>
+      <label>E-mail<input type="email" name="email"></label>
+      <label>Telefone<input name="phone"></label>
+      <label class="span-2">Especialidade<input name="specialty" placeholder="Instalação, manutenção, elétrica..."></label>
+      <label>Cor na agenda<input type="color" name="color" value="#2563eb"></label>
+      <label class="check-inline"><input type="checkbox" name="active" checked> Ativo</label>
+      <button class="btn btn-primary span-2">Cadastrar técnico</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Equipe cadastrada</h2></div>
+    <div class="team-cards">
+      {% for t in technicians %}
+      <article class="team-card">
+        <span class="avatar" style="background: {{ t.color }}">{{ t.name[:1] }}</span>
+        <div><strong>{{ t.name }}</strong><small>{{ t.specialty or 'Sem especialidade' }}</small><small>{{ t.phone or 'Sem telefone' }}</small></div>
+        <span class="pill {{ 'status-done' if t.active else 'status-cancelled' }}">{{ 'Ativo' if t.active else 'Inativo' }}</span>
+        <span class="pill neutral">{{ t.active_orders }} OS ativa(s)</span>
+        <form method="post" action="{{ url_for('technician_toggle', technician_id=t.id) }}"><button class="btn btn-light small">{{ 'Desativar' if t.active else 'Ativar' }}</button></form>
+      </article>
+      {% else %}<p class="empty">Nenhum técnico cadastrado.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

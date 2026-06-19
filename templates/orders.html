@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Ordens de Serviço | Sistema de OS{% endblock %}
+{% block page_title %}Ordens de Serviço{% endblock %}
+{% block page_subtitle %}Lista profissional para consulta, priorização e abertura rápida da ficha de atendimento.{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="os-command">
+    <div>
+      <h2>Central de OS</h2>
+      <p class="muted">Use os filtros para localizar uma ordem por cliente, técnico, status ou prioridade.</p>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-light" href="{{ url_for('agenda', view='calendario') }}">Agenda</a>
+      <a class="btn btn-light" href="{{ url_for('export_orders_csv') }}">Exportar CSV</a>
+      <a class="btn btn-primary" href="{{ url_for('order_new') }}">Nova OS</a>
+    </div>
+  </div>
+  <form class="filters" method="get">
+    <label>Buscar
+      <input type="search" name="q" value="{{ filters.get('q','') }}" placeholder="OS, cliente, título ou descrição">
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="">Todos</option>
+        {% for st in STATUSES %}<option value="{{ st }}" {% if filters.get('status') == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Prioridade
+      <select name="priority">
+        <option value="">Todas</option>
+        {% for pr in PRIORITIES %}<option value="{{ pr }}" {% if filters.get('priority') == pr %}selected{% endif %}>{{ pr }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Técnico
+      <select name="technician_id">
+        <option value="">Todos</option>
+        {% for tech in technicians %}<option value="{{ tech.id }}" {% if filters.get('technician_id') == tech.id|string %}selected{% endif %}>{{ tech.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary">Filtrar</button>
+    <a class="btn btn-light" href="{{ url_for('orders') }}">Limpar</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>{{ orders|length }} ordem(ns) encontrada(s)</h2><span class="pill neutral">Operacional</span></div>
+  <div class="os-card-grid">
+    {% for order in orders %}
+    <a class="os-list-card" href="{{ url_for('order_detail', order_id=order.id) }}">
+      <div>
+        <span class="mono">{{ order.order_number }}</span>
+        <h3>{{ order.title }}</h3>
+        <small>{{ order.client_name }} · {{ order.service_name or 'Sem tipo de tarefa' }}</small>
+      </div>
+      <div>
+        <strong>{{ order.technician_name or 'Sem técnico' }}</strong>
+        <small>Responsável</small>
+      </div>
+      <div>
+        <strong>{{ order.scheduled_at|dt }}</strong>
+        <small>Agendamento</small>
+      </div>
+      <div>
+        <span class="pill {{ status_class(order.status) }}">{{ order.status }}</span>
+        <span class="pill {{ priority_class(order.priority) }}">{{ order.priority }}</span>
+      </div>
+      <span class="btn btn-light small">Abrir ficha</span>
+    </a>
+    {% else %}
+    <p class="empty">Nenhuma OS encontrada com os filtros informados.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

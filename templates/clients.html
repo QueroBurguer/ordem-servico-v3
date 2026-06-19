@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Clientes | Sistema de OS{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+{% block page_subtitle %}Cadastro administrativo de clientes, contatos, endereços e equipamentos.{% endblock %}
+{% block content %}
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Novo cliente</h2></div>
+    <form method="post" class="form-grid two">
+      <label class="span-2">Nome/Razão social *<input name="name" required></label>
+      <label>Tipo<select name="type"><option>Empresa</option><option>Pessoa Física</option></select></label>
+      <label>Documento<input name="document" placeholder="CNPJ/CPF"></label>
+      <label>E-mail<input type="email" name="email"></label>
+      <label>Telefone<input name="phone"></label>
+      <label>Contato principal<input name="contact_name"></label>
+      <label class="span-2">Endereço<input name="address"></label>
+      <label>Cidade<input name="city"></label>
+      <label>UF<input name="state" maxlength="2"></label>
+      <label class="span-2">Observações<textarea name="notes" rows="3"></textarea></label>
+      <button class="btn btn-primary span-2">Cadastrar cliente</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Lista de clientes</h2></div>
+    <form method="get" class="search-line"><input name="q" value="{{ request.args.get('q','') }}" placeholder="Buscar cliente, documento ou contato"><button class="btn btn-light">Buscar</button></form>
+    <div class="client-list">
+      {% for client in clients %}
+      <a class="client-card" href="{{ url_for('client_detail', client_id=client.id) }}">
+        <strong>{{ client.name }}</strong>
+        <small>{{ client.contact_name or 'Sem contato' }} · {{ client.phone or 'Sem telefone' }}</small>
+        <span>{{ client.city or '' }} {{ client.state or '' }}</span>
+      </a>
+      {% else %}<p class="empty">Nenhum cliente cadastrado.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

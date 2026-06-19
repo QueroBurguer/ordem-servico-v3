@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: ordem-servico-v3
+    runtime: python
+    region: ohio
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4
+    envVars:
+      - key: OS_APP_HOST
+        value: 0.0.0.0
+      - key: OS_APP_PORT
+        sync: false
+      - key: OS_APP_SECRET
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.12.3

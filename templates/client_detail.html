@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.name }} | Clientes{% endblock %}
+{% block page_title %}{{ client.name }}{% endblock %}
+{% block page_subtitle %}Ficha administrativa do cliente, contatos e equipamentos vinculados. O histórico de OS fica no painel operacional.{% endblock %}
+{% block content %}
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Dados do cliente</h2></div>
+    <form method="post" class="form-grid two">
+      <input type="hidden" name="action" value="client">
+      <label class="span-2">Nome/Razão social<input name="name" value="{{ client.name }}" required></label>
+      <label>Tipo<select name="type"><option {% if client.type == 'Empresa' %}selected{% endif %}>Empresa</option><option {% if client.type == 'Pessoa Física' %}selected{% endif %}>Pessoa Física</option></select></label>
+      <label>Documento<input name="document" value="{{ client.document or '' }}"></label>
+      <label>E-mail<input type="email" name="email" value="{{ client.email or '' }}"></label>
+      <label>Telefone<input name="phone" value="{{ client.phone or '' }}"></label>
+      <label>Contato principal<input name="contact_name" value="{{ client.contact_name or '' }}"></label>
+      <label class="span-2">Endereço<input name="address" value="{{ client.address or '' }}"></label>
+      <label>Cidade<input name="city" value="{{ client.city or '' }}"></label>
+      <label>UF<input name="state" value="{{ client.state or '' }}" maxlength="2"></label>
+      <label class="span-2">Observações<textarea name="notes" rows="3">{{ client.notes or '' }}</textarea></label>
+      <button class="btn btn-primary span-2">Salvar cliente</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Novo equipamento</h2></div>
+    <form method="post" class="form-grid two">
+      <input type="hidden" name="action" value="equipment">
+      <label>TAG<input name="tag" placeholder="EQ-001"></label>
+      <label>Nome *<input name="name" required></label>
+      <label>Modelo<input name="model"></label>
+      <label>Série<input name="serial"></label>
+      <label class="span-2">Local<input name="location" placeholder="Portaria, sala técnica..."></label>
+      <label class="span-2">Notas<textarea name="notes" rows="2"></textarea></label>
+      <button class="btn btn-light span-2">Adicionar equipamento</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Equipamentos cadastrados</h2><span class="pill neutral">Cadastro administrativo</span></div>
+  <div class="client-list">
+    {% for e in equipment %}
+    <div class="client-card"><strong>{{ e.tag or 'Sem TAG' }} · {{ e.name }}</strong><small>{{ e.model or '' }} · {{ e.serial or '' }}</small><span>{{ e.location or 'Sem local' }}</span></div>
+    {% else %}<p class="empty">Nenhum equipamento cadastrado.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

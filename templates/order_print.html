@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>{{ order.order_number }} - Impressão</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='print.css') }}">
+</head>
+<body onload="window.print()">
+  <header class="print-head">
+    <div>
+      <h1>{{ company.name if company else 'Empresa' }}</h1>
+      <p>{{ company.document if company else '' }} · {{ company.phone if company else '' }} · {{ company.email if company else '' }}</p>
+      <p>{{ company.address if company else '' }} - {{ company.city if company else '' }}/{{ company.state if company else '' }}</p>
+    </div>
+    <div class="os-number"><span>Ordem de Serviço</span><strong>{{ order.order_number }}</strong></div>
+  </header>
+  <section class="print-section">
+    <h2>{{ order.title }}</h2>
+    <p>{{ order.description or 'Sem descrição.' }}</p>
+  </section>
+  <section class="print-grid">
+    <div><strong>Cliente</strong><p>{{ order.client_name }}<br>{{ order.client_document or '' }}<br>{{ order.client_phone or '' }}</p></div>
+    <div><strong>Técnico</strong><p>{{ order.technician_name or 'Sem técnico' }}<br>{{ order.technician_phone or '' }}</p></div>
+    <div><strong>Agenda</strong><p>Agendado: {{ order.scheduled_at|dt }}<br>Prazo: {{ order.due_at|dt }}<br>Status: {{ order.status }}</p></div>
+    <div><strong>Local</strong><p>{{ order.address or '' }}<br>{{ order.city or '' }}/{{ order.state or '' }}</p></div>
+  </section>
+  <section class="print-section">
+    <h2>Checklist</h2>
+    <ul class="print-checklist">
+      {% for item in checklist %}<li>{% if item.done %}☑{% else %}☐{% endif %} {{ item.label }}</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="print-grid signatures">
+    <div><span></span><strong>Assinatura do técnico</strong></div>
+    <div><span></span><strong>Assinatura do cliente</strong></div>
+  </section>
+</body>
+</html>

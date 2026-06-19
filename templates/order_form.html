@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if order else 'Nova' }} OS | Sistema de OS{% endblock %}
+{% block page_title %}{{ 'Editar Ordem de Serviço' if order else 'Nova Ordem de Serviço' }}{% endblock %}
+{% block page_subtitle %}Ficha completa de atendimento com cliente, equipe, agenda, SLA e checklist de execução.{% endblock %}
+{% block content %}
+<form method="post" class="grid-form">
+  <div class="form-shell">
+    <div class="grid-form">
+      <section class="card">
+        <div class="card-head"><h2>Identificação do atendimento</h2>{% if order %}<span class="pill neutral">{{ order.order_number }}</span>{% else %}<span class="pill neutral">Rascunho de OS</span>{% endif %}</div>
+        <div class="form-grid two">
+          <label>Cliente *
+            <select name="client_id" required>
+              <option value="">Selecione o cliente</option>
+              {% for c in clients %}<option value="{{ c.id }}" {% if order and order.client_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Tipo de tarefa
+            <select name="service_id" id="serviceSelect">
+              <option value="">Selecione o tipo</option>
+              {% for s in services %}<option value="{{ s.id }}" data-price="{{ s.base_price }}" data-checklist="{{ s.default_checklist|e }}" {% if order and order.service_id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="span-2">Título da OS *
+            <input name="title" value="{{ order.title if order else '' }}" placeholder="Ex: Manutenção preventiva mensal" required>
+          </label>
+          <label class="span-2">Descrição do problema/serviço
+            <textarea name="description" rows="5" placeholder="Descreva o problema, escopo do atendimento, sintomas, informações do cliente e orientação para o técnico.">{{ order.description if order else '' }}</textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Local, contato e equipamento</h2></div>
+        <div class="form-grid two">
+          <label>Equipamento
+            <select name="equipment_id">
+              <option value="">Nenhum equipamento vinculado</option>
+              {% for e in equipment %}<option value="{{ e.id }}" {% if order and order.equipment_id == e.id %}selected{% endif %}>{{ e.client_name }} · {{ e.tag or 'Sem TAG' }} · {{ e.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Responsável no local
+            <input name="contact_name" value="{{ order.contact_name if order else '' }}" placeholder="Nome do contato">
+          </label>
+          <label>Telefone do contato
+            <input name="contact_phone" value="{{ order.contact_phone if order else '' }}" placeholder="Telefone/WhatsApp">
+          </label>
+          <label class="span-2">Endereço
+            <input name="address" value="{{ order.address if order else '' }}" placeholder="Rua, número, complemento">
+          </label>
+          <label>Cidade
+            <input name="city" value="{{ order.city if order else '' }}">
+          </label>
+          <label>UF
+            <input name="state" value="{{ order.state if order else '' }}" maxlength="2">
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Checklist e orientação interna</h2></div>
+        <div class="form-grid one">
+          {% if not order %}
+          <label>Checklist inicial <small>Uma etapa por linha. Pode ser preenchido automaticamente pelo tipo de tarefa.</small>
+            <textarea name="checklist" id="checklistText" rows="7" placeholder="Conferir equipamento\nRegistrar evidências\nExecutar serviço\nValidar funcionamento\nColetar aceite"></textarea>
+          </label>
+          {% endif %}
+          <label>Observações internas
+            <textarea name="internal_notes" rows="4" placeholder="Informação visível para a gestão/equipe interna. Não entra na impressão técnica se você não quiser.">{{ order.internal_notes if order else '' }}</textarea>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <aside class="grid-form">
+      <section class="card subtle">
+        <div class="card-head"><h2>Planejamento</h2></div>
+        <div class="form-grid one">
+          <label>Técnico responsável
+            <select name="technician_id">
+              <option value="">Sem técnico definido</option>
+              {% for t in technicians %}<option value="{{ t.id }}" {% if order and order.technician_id == t.id %}selected{% endif %}>{{ t.name }} · {{ t.specialty }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Agendamento
+            <input type="datetime-local" name="scheduled_at" value="{{ order.scheduled_at if order and order.scheduled_at else '' }}">
+          </label>
+          <label>Prazo/SLA
+            <input type="datetime-local" name="due_at" value="{{ order.due_at if order and order.due_at else '' }}">
+          </label>
+          <label>Status
+            <select name="status">
+              {% for st in STATUSES %}<option value="{{ st }}" {% if (order and order.status == st) or (not order and st == 'Aberta') %}selected{% endif %}>{{ st }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Prioridade
+            <select name="priority">
+              {% for pr in PRIORITIES %}<option value="{{ pr }}" {% if (order and order.priority == pr) or (not order and pr == 'Média') %}selected{% endif %}>{{ pr }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Origem
+            <input name="source" value="{{ order.source if order else 'Interno' }}" placeholder="Interno, WhatsApp, telefone, contrato...">
+          </label>
+        </div>
+      </section>
+
+      <section class="card subtle">
+        <div class="card-head"><h2>Financeiro</h2></div>
+        <p class="muted">Esses campos alimentam somente o painel financeiro separado.</p>
+        <div class="form-grid one">
+          <label>Valor estimado
+            <input name="estimated_price" id="estimatedPrice" inputmode="decimal" value="{{ order.estimated_price if order else '' }}" placeholder="0,00">
+          </label>
+          <label>Valor final
+            <input name="final_price" inputmode="decimal" value="{{ order.final_price if order else '' }}" placeholder="0,00">
+          </label>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="sticky-actions">
+    <a class="btn btn-light" href="{{ url_for('orders') }}">Cancelar</a>
+    <button class="btn btn-primary">{{ 'Salvar alterações' if order else 'Criar OS' }}</button>
+  </div>
+</form>
+{% endblock %}

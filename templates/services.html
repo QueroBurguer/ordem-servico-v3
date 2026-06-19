@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Serviços | Sistema de OS{% endblock %}
+{% block page_title %}Tipos de tarefas{% endblock %}
+{% block page_subtitle %}Padronize tarefas, checklists e dados-base usados na criação da OS.{% endblock %}
+{% block content %}
+<section class="grid two">
+  <div class="card">
+    <div class="card-head"><h2>Novo tipo de tarefa</h2></div>
+    <form method="post" class="form-grid one">
+      <label>Nome do tipo de tarefa *<input name="name" required></label>
+      <label>Descrição<textarea name="description" rows="3"></textarea></label>
+      <label>Preço base<input name="base_price" inputmode="decimal" placeholder="0,00"></label>
+      <label>Checklist padrão <small>Uma etapa por linha.</small><textarea name="default_checklist" rows="7" placeholder="Conferir material\nExecutar serviço\nRegistrar evidências\nValidar com cliente"></textarea></label>
+      <button class="btn btn-primary">Cadastrar tipo de tarefa</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Tipos cadastrados</h2></div>
+    <div class="service-list">
+      {% for s in services %}
+      <article class="service-card">
+        <div><strong>{{ s.name }}</strong><p>{{ s.description or 'Sem descrição.' }}</p></div>
+        <span class="pill neutral">{{ s.base_price|money }}</span>
+        <details><summary>Checklist padrão</summary><pre>{{ s.default_checklist or 'Sem checklist.' }}</pre></details>
+      </article>
+      {% else %}<p class="empty">Nenhum tipo de tarefa cadastrado.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
