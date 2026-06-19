@@ -58,7 +58,7 @@ def _print_startup_urls(host: str, port: int) -> None:
 
 if __name__ == "__main__":
     host = os.environ.get("OS_APP_HOST", "127.0.0.1")
-    port = int(os.environ.get("OS_APP_PORT", "5000"))
+    port = int(os.environ.get("PORT") or os.environ.get("OS_APP_PORT", "5000"))
     threads = int(os.environ.get("OS_APP_THREADS", "8"))
 
     with app.app_context():
